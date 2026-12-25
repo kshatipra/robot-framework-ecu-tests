@@ -1,0 +1,18 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: robot --outputdir results tests
+      - name: Without the pinch protection the safety tests have to fail
+        run: |
+          if robot --outputdir broken --include safety --variable PINCH_PROTECTION:False tests; then
+            echo "The tests did not notice that the protection is missing."
+            exit 1
+          fi
